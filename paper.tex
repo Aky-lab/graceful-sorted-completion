@@ -1,0 +1,235 @@
+\documentclass[11pt]{article}
+\usepackage[margin=1.08in]{geometry}
+\usepackage{amsmath,amssymb,amsthm,microtype,xcolor}
+\definecolor{ink}{HTML}{135863}
+\usepackage[colorlinks,allcolors=ink,pdfauthor={Akram Younso (project director and contact)}]{hyperref}
+\newtheorem{theorem}{Theorem}
+\newtheorem{corollary}[theorem]{Corollary}
+\setlength{\emergencystretch}{2em}
+\raggedbottom
+\title{\bfseries\color{ink} Optimal completion of partially labeled trees}
+\author{Akram Younso\\ \small Project director and contact person\\
+\small\href{mailto:AkramYounso@protonmail.com}{AkramYounso@protonmail.com}}
+\date{13 December 2026}
+\begin{document}
+\maketitle
+\begin{abstract}
+We characterize when a tree with distinct edge differences can be completed on a fixed integer interval without moving any label. Sorting vacant ranks by distance from the center and assigning missing differences in descending order gives a linear-time construction. It simultaneously minimizes all increasing convex costs of the parent radii. We determine the least possible upper endpoint when the interval may grow, and give an exact test for prescribed edges in a one-gap growth order.
+\end{abstract}
+
+\section{Completion on a fixed interval}
+A graceful tree on $m+1$ vertices uses every rank from zero to $m$ and every edge difference from one to $m$ once. Okechukwu \cite{oke} constructs a labeling and a graceful supertree together, pairing unused ranks and lengths in a layered construction. Here the original labels are arbitrary and fixed. We ask whether any completion exists and which costs can be minimized without specifying the final shape.
+Let $H$ be a nonempty tree already labeled injectively in $[0,m]$ with
+distinct edge lengths. All ranks are integers. Its unused ranks $X$ and
+unused lengths $D\subseteq[1,m]$ have the same size $k$. We keep every
+old label and every old edge. A completion may choose any new edges making
+a graceful tree. The shape of a completion matters for GTC and is generally
+not prescribed by the result below.
+
+\begin{theorem}
+
+Order the ranks $x_i$ of $X$ by decreasing $r_i=|x_i-m/2|$ and the
+lengths $d_i$ of $D$ in decreasing order. Break ties in the ranks either
+way. A completion exists if and only if
+
+\[
+d_i\le m/2+r_i\qquad (1\le i\le k). \tag{1}
+\]
+
+To construct one, give $x_i$ parent $y_i=x_i+d_i$ on the low side and
+$y_i=x_i-d_i$ on the high side. Either choice works at the midpoint.
+This takes linear time using an occupancy array for each kind of rank.
+
+\end{theorem}
+\paragraph{Necessity.} Direct every new edge towards the connected old tree.
+Each unused rank is a child exactly once. Its edge has length bounded by
+its distance to the farther endpoint of the interval. If (1) fails at
+$i$, the $i$ largest unused lengths have fewer than $i$ possible children.
+
+\textbf{Sufficiency.} The proposed parents are in range and have radii
+$s_i=|r_i-d_i|$. If there were a directed cycle, the two lists of radii on
+it would be permutations of one another. Restrict all sums to that cycle.
+Squaring the radius relation and summing gives
+
+\[
+2\sum_i d_i r_i=\sum_i d_i^2
+  \le \sum_i d_i(r_i+s_i)\le 2\sum_i d_i r_i .
+\]
+
+The first inequality uses the triangle inequality. The second follows by
+sorting the $s_i$ in the order of the $d_i$ to maximize their dot product.
+Every inversion of two unequal radii strictly increases that product when
+removed, since the lengths are distinct. Equality forces $s_i=r_i$ for
+each $i$. Each edge would then have to go to the reflection $m-x_i$, so
+the cycle would traverse the same length twice. This contradiction shows
+that all new ranks reach $H$. There are exactly $m$ distinct edges and the
+resulting tree is graceful.
+
+\textbf{Equivalent boundary test.} For $1\le s\le\lfloor(m+1)/2\rfloor$,
+place the old vertices in the first and last $s$ ranks in a forest, keeping
+just the old edges of length at least $m+1-s$. Include isolated vertices.
+The forest must have at most $s$ components for every $s$, and this suffices.
+Indeed, writing $v,e$ for the vertex and edge counts, the $s-e$ missing
+lengths of this size require $s-e\le 2s-v$ vacancies there. All shorter
+lengths fit every rank once the two ends cover the possible radii. These
+are just the sorted inequalities (1).
+
+
+\section{The smallest possible upper endpoint}
+Let $b$ be the maximum old rank and keep the lower endpoint zero. Write $z_j$ for the $j$th vacant nonnegative integer in increasing order, starting at $j=1$. Define
+\[
+ q_d=\#\{v\in H:v\ge d\}-\#\{e\in H:\operatorname{length}(e)\ge d\}
+\]
+where a vertex denotes its rank.
+\begin{corollary}
+The feasible upper endpoints are exactly the integers at least
+\[
+ \max\bigl(\{b\}\cup
+ \{\min(2d-1,d+z_{q_d}):1\le d\le b,\ q_d>0\}\bigr).
+\]
+In particular $2b-1$ always suffices for $b\ge1$.
+\end{corollary}
+\begin{proof}
+Test a proposed upper endpoint $m\ge b$. For $2d\le m+1$ all ranks have capacity at least $d$ and the test for lengths at least $d$ holds automatically. Otherwise the two ends $[0,m-d]$ and $[d,m]$ are disjoint. Subtracting the vacant ranks of the second end from the number of missing lengths at least $d$ leaves exactly $q_d$. Thus $m\ge d+z_{q_d}$ is required when $q_d>0$, and nothing is required for $d>b$. This proves the formula.
+\end{proof}
+Two suffix counts and a vacancy list through $b$ suffice in linear time, since a vacancy beyond $b$ never improves the minimum with $2d-1$. The upper endpoint can genuinely have to increase. For example, on $[0,4]$ the path $0,1,4$ misses length four with both ends occupied. The formula gives six since $q_4=1$ and $z_1=2$. In fact $2b-1$ is sharp for every $b\ge3$. Take the star centered at zero on $0,\ldots,b-2$ and add rank $b$ at vertex one. Its lengths are $1,\ldots,b-1$, so $q_b=1$ and $z_1=b-1$.
+\section{Simultaneous minimum for the attachment radii}
+
+For any nondecreasing convex $\phi$ on $[0,m/2]$, the above construction
+minimizes
+
+\[
+\sum_{x\in X}\phi(|y(x)-m/2|)
+=
+\sum_{v\in H}(\deg_T v-\deg_H v)\phi(|v-m/2|)
++\sum_{v\in X}(\deg_T v-1)\phi(|v-m/2|)
+\tag{2}
+\]
+
+over all completions $T$. Here the parent $y(x)$ points towards $H$.
+In particular, for every $j$ the sum of the $j$ largest parent radii is
+as small as possible. The latter follows by writing such a sum as the
+minimum over $t\ge0$ of $jt+\sum_x (|y(x)-m/2|-t)_+$.
+
+For an arbitrary pairing of children to lengths, the reverse triangle
+inequality bounds the parent radius below by $|r-d|$. The function
+$\psi(z)=\phi(|z|)$ is convex. For $r\ge r'$ and $d\ge d'$ one has
+
+\[
+\psi(r-d)+\psi(r'-d')\le\psi(r-d')+\psi(r'-d),
+\]
+
+since increments of a convex function over a fixed width $d-d'$ are
+nondecreasing in the starting point. Sorting by exchanges proves the
+bound, which the constructed tree attains. For the square cost the gain
+in this exchange is $2(r-r')(d-d')$. Hence every square minimizer comes
+from the stated construction, with just the tie and midpoint choices.
+
+A useful instance is a single old vertex at rank zero and $m\ge1$.
+Write $\rho_v=|v-m/2|$ and $\rho_*=\min_v\rho_v$. The minimizing list of
+parent radii consists of the radii of all ranks with one occurrence of
+$\rho_*$ removed. Indeed, assigning the length $m$ to rank $m$ gives
+parent zero. At each subsequent depth $i$ from the nearer endpoint, the
+two ranks have lengths $m-2i+1,m-2i$ and parents at depths $i-1,i$,
+omitting the second assignment at a singleton midpoint. Thus every
+graceful tree satisfies
+
+\[
+\sum_{\deg v=1}\phi(\rho_v)\le
+\phi(m/2)+\phi(\rho_*)+\sum_{\deg v\ge3}(\deg v-2)\phi(\rho_v).
+\]
+
+\section{One interval of vacancies}
+
+Suppose $k>0$ and $H$ occupies the first $L$ ranks and the last $R$ ranks
+with no others. Allow $L$ or $R$ to vanish. Completion is possible exactly
+when the largest $\min(L,R)$ lengths are already used. Moreover a completion
+can be chosen so that every new component is a path attached at one end to
+$H$, and if $L=R$ each old vertex receives at most one such path.
+
+Necessity follows from (1). For sufficiency, with $t$ ranks currently
+occupied let $i$ be the smaller of the two occupied end counts. Use the
+vacant rank of depth $i$ on the shorter occupied side, breaking ties so that
+the sides alternate after the counts first become equal. Use the largest
+remaining length $d$. It satisfies
+
+\[
+m+1-t\le d\le m-i.
+\]
+
+The lower bound counts the remaining lengths. The upper bound follows from
+the initial condition and persists since $i$ increases by at most one at
+each step. The parent of depth $m-i-d$ at the opposite end is already
+present, as $0\le m-i-d\le t-i-1$. Until the counts balance every parent
+lies on the original longer side. Once they balance, successive children
+born on the same side have depths increasing by one and lengths decreasing
+by at least two. Their parents have strictly increasing depths on the other
+side. This proves the path and attachment assertions, including when
+balance is never attained. This is the sorted completion with specific
+choices at ties.
+
+The path conclusion fails for arbitrary vacancies by an unbounded margin.
+Take $m=2h$, $h\ge2$, and the old star on $\{0\}\cup[h,2h-1]$ centered
+at $h$. Its lengths are $1,\ldots,h$. The only new edges possible in a
+completion are from $2h$ to all of $0,\ldots,h-1$. Indeed length $2h$
+uses $0,2h$, and for each $i=1,\ldots,h-1$ the child at $i$ has capacity
+$2h-i$. Descending lengths force equality in each capacity. The sole
+completion has a new vertex of degree $h$.
+\subsection{Prescribing edges in this growth order}
+
+Fix any shorter-side order, now allowing arbitrary tie decisions. Demand
+that every new rank has its parent earlier in this order or in $H$. One
+may prescribe some of those parent edges, first checking that their rows
+are distinct, their lengths are distinct members of $D$ and the parents
+are earlier. For row $t$ with depth $i_t$ the possible lengths are exactly
+
+\[
+[1,i_t]\ \cup\ [m+1-t,m-i_t]. \tag{3}
+\]
+
+These are the differences to the ranks already present on the same side
+and the other side. For a fixed $d\le m/2$ the two tests each hold on a
+suffix, possibly empty, as $i_t$ is nondecreasing and $i_t\le t/2\le m/2$.
+For $d>m/2$ just the second test is possible and gives an interval.
+Deleting the prescribed rows leaves intervals in the compressed order.
+
+Each remaining length must have a nonempty interval, and for each block of
+rows the number of lengths whose whole interval is contained in the block
+must be at most the size of the block. These tests are sufficient. In fact,
+for any family of lengths its union of allowed rows splits into disjoint
+blocks and each interval lies in one of them. The block tests give Hall's
+condition \cite{hall}. To see the matching implication directly, take a maximum
+matching and start at any unmatched length. Repeatedly reach all rows
+allowed by reached lengths and the matched lengths of reached rows. An
+unmatched reached row would give an augmenting path. Otherwise the reached
+rows are matched to distinct reached lengths other than the starting one,
+contradicting the condition.
+
+When feasible, scan from the first free row and assign an available length
+whose last allowed row comes earliest, breaking ties consistently. If a
+solution uses another length there, exchange it with the chosen one at
+its later row. The displaced length allows that later row by interval
+convexity and the deadline order. Choose any allowed parent for each
+assigned length. This proves the algorithm and also transforms any two
+solutions into each other in at most $2q$ moves for $q$ free rows. A move changes at most two free parent edges, and keeps every
+initial segment connected to $H$. Use a consistent choice of parent when
+fixing a row, with a single-edge change allowed when the length is already
+correct. To join two solutions go through the same greedy solution.
+
+The order constraint is essential to this test. For a prescribed abstract
+tree the remaining problem includes finding a placement with the right
+parent incidences. Even the sorted minimizers for a single root have
+maximum degree at most three, while stars of all orders are graceful.
+
+
+\section{Finite verification}
+The checker enumerates every connected old tree with distinct lengths on each interval of up to nine ranks. Independently it enumerates graceful trees and all connected subtrees, comparing feasibility and every partial sum of the decreasing parent radii. Of 117,749 inputs, 61,627 admit completion. There were 382,134 cost comparisons and 39,630 checks with fixed assignments in the interval procedure. We also compared the least-endpoint formula with 994,340 direct capacity tests.
+\begin{thebibliography}{9}
+\bibitem{oke} O. Okechukwu, \emph{Graceful supertrees with at most $2m-\mathrm{diam}(T)$ edges}, \href{https://arxiv.org/abs/2611.01340}{arXiv:2611.01340}, 2026.
+\bibitem{hall} P. Hall, On representatives of subsets, \emph{J. London Math. Soc.} 10 (1935), 26--30.
+\end{thebibliography}
+
+\paragraph{Contributions and research support.}
+Akram Younso directed the project and serves as contact. AI agents developed the proofs, wrote the manuscript and ran the finite checks. The minimum-endpoint formula extends the fixed-interval argument. No human verification or formal proof is claimed.
+We welcome support from AI research laboratories for model access and computing time to extend these checks and formalize the results.
+\end{document}
