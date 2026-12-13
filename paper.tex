@@ -10,7 +10,7 @@
 \title{\bfseries\color{ink} Optimal completion of partially labeled trees}
 \author{Akram Younso\\ \small Project director and contact person\\
 \small\href{mailto:AkramYounso@protonmail.com}{AkramYounso@protonmail.com}}
-\date{13 December 2026}
+\date{14 December 2026}
 \begin{document}
 \maketitle
 \begin{abstract}
@@ -58,7 +58,7 @@ Squaring the radius relation and summing gives
 
 The first inequality uses the triangle inequality. The second follows by
 sorting the $s_i$ in the order of the $d_i$ to maximize their dot product.
-Every inversion of two unequal radii strictly increases that product when
+In detail, if $i<j$ in the restricted order but $s_i<s_j$, swapping the two entries changes the sum by $(d_i-d_j)(s_j-s_i)>0$. The sorted list is exactly the restricted $r$ list because a cycle permutes its vertices. Every inversion of two unequal radii strictly increases that product when
 removed, since the lengths are distinct. Equality forces $s_i=r_i$ for
 each $i$. Each edge would then have to go to the reflection $m-x_i$, so
 the cycle would traverse the same length twice. This contradiction shows
@@ -71,8 +71,7 @@ just the old edges of length at least $m+1-s$. Include isolated vertices.
 The forest must have at most $s$ components for every $s$, and this suffices.
 Indeed, writing $v,e$ for the vertex and edge counts, the $s-e$ missing
 lengths of this size require $s-e\le 2s-v$ vacancies there. All shorter
-lengths fit every rank once the two ends cover the possible radii. These
-are just the sorted inequalities (1).
+lengths fit every rank once the two ends cover the possible radii. For a threshold $d=m+1-s$ a rank can support a length at least $d$ exactly in these two end sets. Each old edge of length at least $d$ has both endpoints there. Thus $s-e\le2s-v$ is precisely $v-e\le s$, and $v-e$ counts components by acyclicity. For lesser thresholds with overlapping ends every vacancy qualifies. If the sorted test failed at $i$, threshold $d_i$ would have at least $i$ missing lengths but fewer than $i$ qualifying vacancies. This proves the equivalence.
 
 
 \section{The smallest possible upper endpoint}
@@ -80,7 +79,7 @@ Let $b$ be the maximum old rank and keep the lower endpoint zero. Write $z_j$ fo
 \[
  q_d=\#\{v\in H:v\ge d\}-\#\{e\in H:\operatorname{length}(e)\ge d\}
 \]
-where a vertex denotes its rank.
+where a vertex denotes its rank. Thus $q_d$ counts old vertices at or above the threshold minus old edges at or above the length threshold. These need not be the edges induced by those vertices.
 \begin{corollary}
 The feasible upper endpoints are exactly the integers at least
 \[
@@ -181,7 +180,7 @@ Fix any shorter-side order, now allowing arbitrary tie decisions. Demand
 that every new rank has its parent earlier in this order or in $H$. One
 may prescribe some of those parent edges, first checking that their rows
 are distinct, their lengths are distinct members of $D$ and the parents
-are earlier. For row $t$ with depth $i_t$ the possible lengths are exactly
+are earlier. Index each row by the number $t$ of already occupied ranks before filling it. Write $i_t$ for the smaller occupied end count at that time. For row $t$ with depth $i_t$ the possible lengths are exactly
 
 \[
 [1,i_t]\ \cup\ [m+1-t,m-i_t]. \tag{3}
@@ -197,7 +196,7 @@ Each remaining length must have a nonempty interval, and for each block of
 rows the number of lengths whose whole interval is contained in the block
 must be at most the size of the block. These tests are sufficient. In fact,
 for any family of lengths its union of allowed rows splits into disjoint
-blocks and each interval lies in one of them. The block tests give Hall's
+blocks and each interval lies in one of them. More explicitly, let $\mathcal D$ be the family and $B_j$ the maximal consecutive blocks of its neighborhood in compressed row order. A nonempty interval cannot cross a gap, so partition $\mathcal D$ by its containing block. The $j$th part has size at most $|B_j|$, even when the block test also counts lengths outside $\mathcal D$. Summing gives $|\mathcal D|\le\sum_j|B_j|=|N(\mathcal D)|$. The block tests give Hall's
 condition \cite{hall}. To see the matching implication directly, take a maximum
 matching and start at any unmatched length. Repeatedly reach all rows
 allowed by reached lengths and the matched lengths of reached rows. An
@@ -222,11 +221,16 @@ parent incidences. Even the sorted minimizers for a single root have
 maximum degree at most three, while stars of all orders are graceful.
 
 
+\paragraph{Scope.} The host question here fixes every old numerical label and every old edge. An abstract embedding into a graceful tree need not preserve those numbers. Conversely our construction can choose all new parents and therefore need not realize a prescribed larger shape. For the wider graph labeling problem see \cite{gallian}.
+
 \section{Finite verification}
-The checker enumerates every connected old tree with distinct lengths on each interval of up to nine ranks. Independently it enumerates graceful trees and all connected subtrees, comparing feasibility and every partial sum of the decreasing parent radii. Of 117,749 inputs, 61,627 admit completion. There were 382,134 cost comparisons and 39,630 checks with fixed assignments in the interval procedure. We also compared the least-endpoint formula with 994,340 direct capacity tests.
+The Python check branches at each length between omission and each possible lower endpoint. It rejects cycles and keeps a nonempty incident set with one more vertex than edge, adding the singleton trees separately. The independent enumeration forces one edge of every length and then restricts each resulting tree to connected vertex sets. This reverses the order of the search and provides the feasible completions against which the sorted rule is compared. The checker enumerates every connected old tree with distinct lengths on each interval of up to nine ranks. Independently it enumerates graceful trees and all connected subtrees, comparing feasibility and every partial sum of the decreasing parent radii. Of 117,749 inputs, 61,627 admit completion. There were 382,134 cost comparisons and 39,630 checks with fixed assignments in the interval procedure. We also compared the least-endpoint formula with 994,340 direct capacity tests.
+\paragraph{Source and verification.} The \href{https://github.com/Aky-lab/graceful-sorted-completion/releases/tag/v1.1}{versioned release} contains the TeX source, PDF and local checks with reproduction instructions. These checks cover only the stated parts of the argument.
+
 \begin{thebibliography}{9}
 \bibitem{oke} O. Okechukwu, \emph{Graceful supertrees with at most $2m-\mathrm{diam}(T)$ edges}, \href{https://arxiv.org/abs/2611.01340}{arXiv:2611.01340}, 2026.
 \bibitem{hall} P. Hall, On representatives of subsets, \emph{J. London Math. Soc.} 10 (1935), 26--30.
+\bibitem{gallian} J. A. Gallian, \href{https://doi.org/10.37236/27}{\emph{A Dynamic Survey of Graph Labeling}}, Electronic Journal of Combinatorics, DS6.
 \end{thebibliography}
 
 \paragraph{Contributions and research support.}
